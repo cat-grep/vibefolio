@@ -34,6 +34,7 @@ const STORAGE_KEY = "vibefolio-route-v4";
 
 function emptyState() {
   return {
+    os: "",
     agent: "",
     checks: {},
     style: {
@@ -164,6 +165,23 @@ const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${t
 
 /* ---------- Step 0: setup ---------- */
 
+const OS_OPTIONS = [["windows", "Windows"], ["macos", "macOS"], ["linux", "Linux"]];
+function selectedOS() { return OS_OPTIONS.find(([id]) => id === state.os)?.[1] || ""; }
+function usesDesktop() { return state.os === "windows" || state.os === "macos"; }
+function platformText(text) {
+  const tool = selectedOS() ? (usesDesktop() ? "GitHub Desktop" : "VS Code Source Control") : "the Git tool shown after choosing your OS in Setup";
+  return text.replaceAll("VS Code Source Control", tool);
+}
+function fileManager() {
+  return ({windows: "File Explorer", macos: "Finder", linux: "your file manager"})[state.os] || "your file manager (choose your OS in Setup for details)";
+}
+function saveVersionInstructions() {
+  if (!selectedOS()) return "Choose your operating system in Setup to see how to save and upload your files.";
+  return usesDesktop()
+    ? "In GitHub Desktop, review your changed files, enter a summary such as “First version”, click Commit to main (or your current branch), then Push origin. Check the latest files on github.com."
+    : "In VS Code Source Control, review your changed files → stage them with + → enter a short message → Commit → Push (or Sync Changes). Check the latest files on github.com.";
+}
+
 const SETUP_CHECKS = ["setup-github", "setup-vscode", "setup-desktop", "setup-agent", "setup-new", "setup-publish", "setup-open"];
 
 function renderStep0() {
@@ -174,22 +192,66 @@ function renderStep0() {
        ${checkItem("setup-agent", "My AI agent is installed and I’m signed in")}`
     : "";
 
-  $("#s0").innerHTML =
+  const selector = question("Which operating system are you using?",
+    tagRadio("os", OS_OPTIONS, "Operating system"),
+    "Choose your computer’s operating system. We’ll show only the instructions you need. You can change this later.");
+  if (!selectedOS()) {
+    $("#s0").innerHTML = selector + '<p class="hint">Select Windows, macOS or Linux above to start setup.</p>';
+    return;
+  }
+  const install = usesDesktop()
+    ? checkItem("setup-desktop", `Install ${link("https://desktop.github.com/", "GitHub Desktop")}, sign in with your GitHub account, and finish its name and email setup. Use your GitHub noreply email if you prefer to keep your personal email private.`) +
+      `<details class="more"><summary>Need help installing or signing in?</summary>
+       <p>${state.os === "macos" ? "Move both apps into Applications. Choose the Apple silicon, Intel or Universal download for your Mac (Apple menu → About This Mac). In GitHub Desktop, settings are under GitHub Desktop → Settings." : "Run the installers and open both apps. In GitHub Desktop, settings are under File → Options."}</p>
+       <p>GitHub Desktop handles Git for these steps; you do not need to install Git separately. ${link("https://docs.github.com/en/desktop/overview/getting-started-with-github-desktop", "Official setup guide")} · ${link("https://docs.github.com/en/desktop/overview/supported-operating-systems-for-github-desktop", "Supported OS versions")}</p></details>`
+    : `<p>Install VS Code using the ${link("https://code.visualstudio.com/docs/setup/linux", "Linux guide")} and ${link("https://git-scm.com/downloads/linux", "Git")} using your distribution’s package manager. Restart VS Code after installing Git.</p>` +
+      checkItem("setup-desktop", "Git is installed and VS Code Source Control recognizes it");
+  const folder = usesDesktop()
+    ? `<ol><li>In GitHub Desktop, choose <strong>File → New repository</strong>. Name it <span class="mono">portfolio</span>, tick <strong>Initialize this repository with a README</strong>, then <strong>Create repository</strong>.</li>
+       <li>Click <strong>Publish repository</strong>. Untick <strong>Keep this code private</strong> when ready to make it public, then publish.</li>
+       <li>Choose <strong>Repository → Open in Visual Studio Code</strong>. Keep this folder open while working with your agent.</li></ol>
+       <details class="more"><summary>Can’t find “Open in Visual Studio Code”?</summary><p>Restart GitHub Desktop after installing VS Code. Open ${state.os === "macos" ? "GitHub Desktop → Settings" : "File → Options"} → Integrations → External Editor and select Visual Studio Code. Alternatively, choose File → Open Folder… in VS Code and open the portfolio folder you just created.</p></details>`
+    : `<ol>
+         <li>Create an empty folder named <span class="mono">portfolio</span> in your file manager. In VS Code, choose <strong>File → Open Folder…</strong> and open it.</li>
+         <li>Open <strong>Source Control</strong> in the sidebar → <strong>Initialize Repository</strong>. Create a file named <span class="mono">README.md</span>, type a short description and save it.</li>
+         <li>In Source Control, review the file, click <strong>+</strong> to stage it, enter a message such as “Start portfolio”, then click <strong>Commit</strong>. If Git asks for your name or email, expand the first-time setup below.</li>
+         <li>Click <strong>Publish Branch</strong> (or <strong>Publish to GitHub</strong>), sign in to GitHub when prompted, and choose a public repository named portfolio when ready. Check that the repository appears on github.com.</li>
+       </ol>
+       <details class="more">
+         <summary>First time using Git? Set your name and email</summary>
+         <p>Git records an author name and email with each commit. This is separate from signing in to GitHub. If you have already configured these, you can skip this section.</p>
+         <ol>
+           <li>Choose your author name and commit email. To keep your personal email private, open github.com → Settings → Emails and copy your GitHub-provided noreply address exactly. Do not guess that address.</li>
+           <li>In VS Code, open <strong>Terminal → New Terminal</strong>. Run these commands one line at a time, replacing the example name and email with your own. They work in Windows PowerShell, macOS and Linux shells.</li>
+         </ol>
+         <pre><code>git config --global user.name "Your Name"
+git config --global user.email "YOUR_COMMIT_EMAIL"</code></pre>
+         <p>These settings apply to all repositories for your computer account. On a shared computer, omit <span class="mono">--global</span> and run the commands inside your initialized portfolio repository to configure only this project.</p>
+         <p>Check your settings:</p>
+         <pre><code>git config --get user.name
+git config --get user.email</code></pre>
+         <p>Return to Source Control and retry Commit. If Git is not found, finish installing it and restart VS Code. For sign-in errors during publishing or pushing, follow the GitHub browser sign-in prompt; your Git author settings are not login credentials.</p>
+         <p>More help: ${link("https://code.visualstudio.com/docs/sourcecontrol/quickstart", "VS Code Source Control guide")} · ${link("https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address", "Commit email and privacy")}</p>
+       </details>
+       <p>Check the branch name shown at the bottom-left of VS Code. The publishing instructions use <strong>main</strong>; if yours differs, select your actual branch in GitHub Pages.</p>`;
+  const keys = state.os === "macos" ? "⌘C / ⌘V / ⌘S" : "Ctrl+C / Ctrl+V / Ctrl+S";
+  $("#s0").innerHTML = selector +
     question("1. Install the tools",
       checkItem("setup-github", `Create a free GitHub account at ${link("https://github.com/signup", "github.com/signup")}`) +
-      checkItem("setup-vscode", `Install ${link("https://code.visualstudio.com/download", "Visual Studio Code")}`) +
-      checkItem("setup-desktop", `Install ${link("https://desktop.github.com/", "GitHub Desktop")} and sign in with your GitHub account`)) +
-
-    question("2. Choose one AI agent",
-      pictureChoice("agent", agentOptions, "AI agent") + agentHelp,
-      "Any of these works, and so does another coding agent that can read and create files in your folder. Everything on this page works the same way with all of them.") +
-
-    question("3. Create your portfolio folder",
-      checkItem("setup-new", `In GitHub Desktop: <strong>File → New repository</strong>. Name it <span class="mono">portfolio</span>, then <strong>Create repository</strong>`) +
-      checkItem("setup-publish", `Click <strong>Publish repository</strong>. Untick “Keep this code private” when you’re ready to go public`) +
-      checkItem("setup-open", `Click <strong>Repository → Open in Visual Studio Code</strong>`)) +
-
-    `<p class="hint">Never paste passwords, API keys, your home address or private client information into your agent or your site.</p>`;
+      checkItem("setup-vscode", `Install ${link("https://code.visualstudio.com/download", "Visual Studio Code")} for ${selectedOS()}`) + install) +
+    question("2. Choose one AI agent", pictureChoice("agent", agentOptions, "AI agent") + agentHelp,
+      "Choose one extension that supports your computer and account. No separate agent CLI installation is needed for this workshop.") +
+    question("3. Create your portfolio folder", folder +
+      checkItem("setup-new", "I created my portfolio repository") +
+      checkItem("setup-publish", "I published the repository to GitHub") +
+      checkItem("setup-open", "My portfolio folder is open in VS Code")) +
+    question("4. Preview your site",
+      `<p>After your agent creates the site, find index.html inside your portfolio folder in ${fileManager()}. Right-click → Open With → your browser. Refresh the browser after saving edits.</p>
+       <p>Use <strong>${keys}</strong> to copy / paste / save.${state.os === "macos" ? " To right-click, use a two-finger trackpad click or Control-click." : ""}</p>
+       <details class="more"><summary>Copying, saving answers or keyboard navigation not working?</summary>
+       <p>If Copy prompt is blocked, open the prompt text and copy manually, or download it. Use Back up my answers before closing the workshop; browser storage may not preserve answers.</p>
+       ${state.os === "macos" ? "<p>In Safari: Settings → Advanced → enable Press Tab to highlight each item on a webpage for the keyboard review.</p>" : ""}</details>`) +
+    '<p class="hint">Never paste passwords, API keys, your home address or private client information into your agent or your site.</p>';
 }
 
 
@@ -317,7 +379,7 @@ function renderStep2() {
 function renderStep3() {
   $("#s3").innerHTML =
     question("1. Put your work in the assets folder",
-      checkItem("assets-find", `In VS Code, right-click the <span class="mono">assets</span> folder and choose <strong>Reveal in File Explorer</strong> (Windows) or <strong>Reveal in Finder</strong> (Mac). No assets folder? Create one inside your portfolio folder.`) +
+      checkItem("assets-find", `Open your portfolio folder in ${fileManager()}. Open <span class="mono">assets</span>; if missing, create it inside your portfolio folder.`) +
       checkItem("assets-drop", "Drag in anything that shows your work: screenshots, photos, posters, PDFs, slides"),
       "Messy file names are fine. A sub-folder per project helps but isn’t needed. For videos, add a link below instead.") +
 
@@ -367,7 +429,7 @@ function renderPublish() {
       <h3>Publish on GitHub Pages</h3>
       <ol class="do">
         <li><div><b>Save a version</b>
-          ${checkItem("publish-commit", "In GitHub Desktop, write a short summary like “First version”, click <strong>Commit to main</strong>, then <strong>Push origin</strong>")}</div></li>
+          ${checkItem("publish-commit", saveVersionInstructions())}</div></li>
         <li><div><b>Make it public</b>
           ${checkItem("publish-public", "On github.com open your repository → <strong>Settings</strong>. If it says Private, scroll to the bottom and change visibility to Public")}</div></li>
         <li><div><b>Turn on Pages</b>
@@ -437,7 +499,7 @@ function renderStep5() {
     <div class="block">
       <h3>Keep it growing</h3>
       <p class="story">This is the most enjoyable part. Updating is quick: bring the new content, and let your agent put it together.</p>
-      <ol class="grow">${GROW_STEPS.map(step => `<li>${esc(step)}</li>`).join("")}</ol>
+      <ol class="grow">${GROW_STEPS.map(step => `<li>${esc(platformText(step))}</li>`).join("")}</ol>
     </div>`;
 }
 
@@ -517,7 +579,7 @@ function sendPanel(step) {
       </div></li>
       <li><div>
         <b>Check the result</b>
-        ${CHECKS[step].map((text, i) => checkItem(`${id}-${i}`, esc(text))).join("")}
+        ${CHECKS[step].map((text, i) => checkItem(`${id}-${i}`, esc(platformText(text)))).join("")}
       </div></li>
     </ol>
 
@@ -562,7 +624,7 @@ function progress(step) {
   const stepChecks = n => CHECKS[n].map((_, i) => `step${n}-${i}`);
 
   if (step === 5) return null;
-  if (step === 0) return [done(SETUP_CHECKS), SETUP_CHECKS.length];
+  if (step === 0) return [done(SETUP_CHECKS) + (selectedOS() ? 1 : 0), SETUP_CHECKS.length + 1];
   if (step === 4) {
     const keys = [...PUBLISH_CHECKS, ...stepChecks(4)];
     return [done(keys), keys.length];
@@ -685,6 +747,16 @@ function onChange(path) {
   if (path === "style.customColors") {
     renderStep1();
     $("#f-style-customColors")?.focus();
+  }
+  if (path === "os") {
+    for (const key of [...SETUP_CHECKS, ...PUBLISH_CHECKS]) delete state.checks[key];
+    save();
+    renderStep0();
+    renderStep3();
+    renderPublish();
+    renderStep5();
+    renderSendPanels();
+    document.querySelector('input[name="os"]:checked')?.focus();
   }
   if (path === "agent") {
     renderStep0();

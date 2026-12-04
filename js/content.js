@@ -29,6 +29,12 @@ const CHAPTERS = [
 // Examples students can pick from. The rest of the page and every prompt
 // are agent-neutral, so adding or removing one here is all it takes.
 const AGENTS = {
+  copilot: {
+    name: "GitHub Copilot Chat",
+    account: "Uses your GitHub account (Copilot Free works).",
+    install: "Extensions → search “GitHub Copilot”, then open the Chat view",
+    url: "https://code.visualstudio.com/docs/copilot/setup",
+  },
   claude: {
     name: "Claude Code",
     account: "Claude Pro/Max/Team/Enterprise/Console (The free plan doesn’t include it)",
@@ -40,12 +46,6 @@ const AGENTS = {
     account: "ChatGPT Free/Go/Plus/Pro/Business/Enterprise/Healthcare/Education",
     install: "Extensions → search “Codex”",
     url: "https://learn.chatgpt.com/docs/codex/ide",
-  },
-  copilot: {
-    name: "GitHub Copilot Chat",
-    account: "Uses your GitHub account (Copilot Free works).",
-    install: "Extensions → search “GitHub Copilot”, then open the Chat view",
-    url: "https://code.visualstudio.com/docs/copilot/setup",
   },
 };
 
@@ -236,7 +236,7 @@ const GROW_STEPS = [
   "Put new files in assets/, or write a few lines about what’s new",
   "Tell your AI agent what’s new, and to follow portfolio-notes.md",
   "Read its plan, say APPROVE PLAN, check the result",
-  "Commit and Push origin. Your live site updates in a few minutes",
+  "Commit and push with VS Code Source Control. Your live site updates in a few minutes",
 ];
 
 
@@ -244,23 +244,23 @@ const GROW_STEPS = [
 const CHECKS = {
   1: [
     "The plan made sense, and I said APPROVE PLAN",
-    "index.html opens in my browser (double-click it)",
+    "index.html opens in my browser (my file manager → Open With → browser)",
     "I see Home, Projects and About with placeholders",
-    "Saved a version: GitHub Desktop → Commit to main",
+    "Saved a version: Commit in VS Code Source Control",
   ],
   2: [
     "I corrected the plan’s text before approving, and the result has no invented facts",
     "No phone number, home address or birth date on the site",
-    "Saved a version: Commit to main",
+    "Saved a version: Commit in VS Code Source Control",
   ],
   3: [
     "Each project’s title, role and text are right (no “(guess)” left)",
     "Every link and image works, and collaborators are credited",
-    "Saved a version: Commit to main",
+    "Saved a version: Commit in VS Code Source Control",
   ],
   4: [
     "My top fixes are done",
     "I re-tested each fix in the browser",
-    "Saved a version: Commit to main",
+    "Saved a version: Commit in VS Code Source Control",
   ],
 };

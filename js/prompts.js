@@ -9,16 +9,18 @@
 
 /* ---------- Shared pieces ---------- */
 
-const RULES = `RULES FOR THIS PROJECT (always follow)
+function projectRules() { return `RULES FOR THIS PROJECT (always follow)
 - Build ONE personal portfolio website in the folder I have open. Do not create a new folder or project elsewhere.
 - Three main sections: Home, Projects, About. Put Contact in the footer, with a Contact navigation link pointing to it when contact details are available. Use one page with anchor links unless you have a strong reason.
 - Plain HTML + CSS + optional vanilla JavaScript only. No React, npm, build step, backend or package manager.
-- It must work by double-clicking index.html (no local server) and on GitHub Pages. Use relative paths only.
+- It must work by opening index.html in a browser on Windows, macOS and Linux (no local server), and on GitHub Pages. Use relative URL paths with forward slashes, matching every filename and letter case exactly. Never use local absolute filesystem paths.
+- For local-file compatibility, use ordinary scripts loaded with defer, not JavaScript modules, fetch() of local files, or server-side routes. Use browser APIs supported in current Safari, Chrome and Firefox; provide a fallback for optional features.
+- My operating system: ${selectedOS() || "not selected — ask before giving platform-specific instructions"}. Tailor file manager names and keyboard shortcuts to it. My Git tool: ${selectedOS() ? (usesDesktop() ? "GitHub Desktop" : "VS Code Source Control") : "not selected"}. Do not assume command-line tools are installed.
 - Mobile-first, keyboard accessible, visible focus, alt text on images, readable contrast, respect reduced motion.
 - NEVER invent facts: no made-up jobs, degrees, dates, numbers, awards, quotes or links. If something is missing, ask me.
 - No third-party libraries, trackers or downloaded fonts unless I approve them first.
 - Do not commit, push or publish. I do that myself.
-- I am a beginner: explain briefly in plain words, without jargon.`;
+- I am a beginner: explain briefly in plain words, without jargon.`; }
 
 const WORKFLOW = `HOW WE WORK
 1. First reply with a short PLAN only. Do not create or change any files yet.
@@ -70,7 +72,7 @@ function promptStep1() {
   const s = state.style;
   return `You are my portfolio designer and front-end developer.
 
-${RULES}
+${projectRules()}
 
 ABOUT ME (for now)
 ${line("Name shown on the site", s.name)}
@@ -122,7 +124,7 @@ function promptStep2() {
   const extra = clean(r.extra) ? `\nMORE FROM ME\n${clean(r.extra)}\n` : "";
   return `${CONTINUE}
 
-${RULES}
+${projectRules()}
 
 MY RESUME / CV (pasted as-is)
 """
@@ -153,7 +155,7 @@ function promptStep3() {
     : "NOT confirmed — ask me before showing anything.";
   return `${CONTINUE}
 
-${RULES}
+${projectRules()}
 
 MY WORK
 - I put my files in the assets/ folder (including any sub-folders).
@@ -194,7 +196,7 @@ function promptStep4() {
 
   return `${CONTINUE}
 
-${RULES}
+${projectRules()}
 
 I REVIEWED MY SITE. HERE IS WHAT I FOUND
 ${problems || "- No specific problems marked."}
