@@ -507,6 +507,7 @@ select:focus {
   text-decoration: none;
 }
 .btn.ghost { background: transparent; color: var(--ink); }
+.btn.light { background: var(--surface); color: var(--muted); border-color: var(--line); }
 .btn.small { padding: 8px 12px; font-size: 14px; }
 .btn.big {
   padding: 16px 22px;

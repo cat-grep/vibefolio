@@ -870,6 +870,19 @@ document.addEventListener("click", event => {
     case "backup":
       downloadText("vibefolio-answers.json", JSON.stringify(state, null, 2));
       break;
+    case "clear-answers":
+      if (!window.confirm("Clear all your answers, edited prompts and progress in this browser? This cannot be undone. Back up your answers first if you want to keep them.")) break;
+      clearTimeout(saveTimer);
+      state = emptyState();
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        $("#saveState").textContent = "Your answers stay in this browser only.";
+      } catch (e) {
+        $("#saveState").textContent = "Answers cleared on this page. Browser storage could not be cleared.";
+      }
+      renderAll();
+      toast("Answers cleared.");
+      break;
   }
 });
 
